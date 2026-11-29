@@ -51,32 +51,6 @@ All schemas live in `lib/types.ts` and are validated with zod. Invalid JSON gets
 If rules 1–3 fail, the Verifier sends the issues to the Task Planner, which adds only the missing
 tasks. The rules then run again before the final Sonnet review.
 
-## Request budget (60 requests/minute on the LiteLLM key)
-
-| Step | Requests |
-|---|---|
-| Interpreter | 1 |
-| Impact Mapper | 2 (one tool-planning turn with parallel tool calls, one final turn) |
-| Task Planner | 1 |
-| Risk Assessor | 1 |
-| Comms Writer | 1 |
-| Verifier review | 1 |
-| Verifier loop (only if gaps) | +1 |
-| **Total** | **7, at most 8** |
-
-Safeguards:
-
-- **Per-run hard cap:** `LlmSession` stops at 10 requests, retries included (`lib/llm.ts`).
-- **App-wide limiter:** at most 45 requests in any minute (Upstash Redis when configured, otherwise
-  30 per serverless instance). Calls wait for capacity instead of failing (`lib/rate-limit.ts`).
-- **429 handling:** respects `Retry-After`, otherwise backs off 2s then 4s, at most 2 retries.
-- **Concurrency:** at most 4 runs per instance; extra runs queue.
-- **Per-visitor limit:** 3 live runs a minute, 15 a day.
-- **Preset cache:** a preset that ran live in the last 30 minutes is replayed from cache (0 requests).
-- **Recorded runs:** `data/sample-runs/*.json` are replayed if a run fails or limits are hit.
-- **Fallbacks:** if a live model call fails, that agent's deterministic fallback finishes the step,
-  so the run still completes.
-
 ## Data
 
 All data is fictional: a made-up company ("Northwind Retail") with 22 systems in
