@@ -1,0 +1,520 @@
+[
+ {
+  "type": "run_start",
+  "mode": "mock",
+  "input": "To meet a new data residency requirement, the Data Platform team will move the Reporting Database and its replication from the US-East region to EU-West. Expect a 4-hour read-only window on a Saturday night. BI dashboards and the finance month-end exports read from this database, and month-end close falls in the same week. The old database will be kept for 30 days so we can roll back."
+ },
+ {
+  "type": "agent_start",
+  "agent": "interpreter",
+  "model": "mock",
+  "input": "To meet a new data residency requirement, the Data Platform team will move the Reporting Database and its replication from the US-East region to EU-West. Expect"
+ },
+ {
+  "type": "agent_done",
+  "agent": "interpreter",
+  "summary": "infrastructure migration · 6 search terms · reversible",
+  "ms": 2,
+  "llmCalls": 0,
+  "fallback": false
+ },
+ {
+  "type": "handoff",
+  "from": "interpreter",
+  "to": "mapper",
+  "note": "Search terms: replication, dashboards, reporting, month-end, finance, exports"
+ },
+ {
+  "type": "agent_start",
+  "agent": "mapper",
+  "model": "mock",
+  "input": "replication, dashboards, reporting, month-end, finance, exports"
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "search_catalog",
+  "args": {
+   "query": "replication"
+  },
+  "result": "data-warehouse | Data Warehouse | team=Data Platform | tier=high | customerFacing=false | data=PII"
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "search_catalog",
+  "args": {
+   "query": "dashboards"
+  },
+  "result": "bi-dashboards | BI Dashboards | team=Analytics | tier=medium | customerFacing=false | data=internal"
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "search_catalog",
+  "args": {
+   "query": "reporting"
+  },
+  "result": "reporting-db | Reporting Database | team=Data Platform | tier=high | customerFacing=false | data=PII"
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "search_catalog",
+  "args": {
+   "query": "month-end"
+  },
+  "result": "finance-exports | Finance Month-End Exports | team=Finance Systems | tier=high | customerFacing=false | data=confidential"
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "search_catalog",
+  "args": {
+   "query": "finance"
+  },
+  "result": "finance-exports | Finance Month-End Exports | team=Finance Systems | tier=high | customerFacing=false | data=confidential"
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "search_catalog",
+  "args": {
+   "query": "exports"
+  },
+  "result": "finance-exports | Finance Month-End Exports | team=Finance Systems | tier=high | customerFacing=false | data=confidential"
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "get_dependents",
+  "args": {
+   "system_id": "data-warehouse"
+  },
+  "result": "marketing-automation | Marketing Automation | team=Growth | tier=medium | customerFacing=true | data=PII\nreporting-db | Reporting Database | team=Data Platform | tier=high | customerFacing=false | data=PII"
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "get_dependents",
+  "args": {
+   "system_id": "bi-dashboards"
+  },
+  "result": "No dependents."
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "get_dependents",
+  "args": {
+   "system_id": "reporting-db"
+  },
+  "result": "bi-dashboards | BI Dashboards | team=Analytics | tier=medium | customerFacing=false | data=internal\nfinance-exports | Finance Month-End Exports | team=Finance Systems | tier=high | customerFacing=false | data=confidential"
+ },
+ {
+  "type": "agent_done",
+  "agent": "mapper",
+  "summary": "4 direct · 1 downstream systems",
+  "ms": 0,
+  "llmCalls": 0,
+  "fallback": false
+ },
+ {
+  "type": "handoff",
+  "from": "mapper",
+  "to": "planner",
+  "note": "5 impacted systems"
+ },
+ {
+  "type": "handoff",
+  "from": "mapper",
+  "to": "risk",
+  "note": "Runs in parallel with the Task Planner"
+ },
+ {
+  "type": "agent_start",
+  "agent": "planner",
+  "model": "mock",
+  "input": "infrastructure_migration · 5 systems"
+ },
+ {
+  "type": "tool_call",
+  "agent": "planner",
+  "tool": "get_task_template",
+  "args": {
+   "changeType": "infrastructure_migration"
+  },
+  "result": "1. Confirm data residency and compliance sign-off for the target region\n2. Provision target infrastructure and replicate data\n3. Run data consistency checks between source and target\n4. Update connection strings and secrets for dependent systems\n5. Schedule maintenance window and freeze dependent changes\n6. Execute cutover with rollback checkpoint\n7. Validate dependent dashboards, exports and jobs post-cutover\n8. Decommission source after the retention period"
+ },
+ {
+  "type": "agent_start",
+  "agent": "risk",
+  "model": "mock",
+  "input": "5 systems · reversible=true"
+ },
+ {
+  "type": "tool_call",
+  "agent": "risk",
+  "tool": "score_risk",
+  "args": {
+   "systems": 5,
+   "reversible": true
+  },
+  "result": "score=36 (medium)\n+4 1 customer-facing system(s)\n+9 Touches PII/PCI data in 3 system(s)\n+8 Coordination across 4 teams\n+5 Overlaps a financial close period\n+5 Requires a downtime or read-only window\n+5 Out-of-hours cutover"
+ },
+ {
+  "type": "agent_done",
+  "agent": "planner",
+  "summary": "10 tasks · 2 P1",
+  "ms": 0,
+  "llmCalls": 0,
+  "fallback": false
+ },
+ {
+  "type": "agent_done",
+  "agent": "risk",
+  "summary": "Blast radius 36/100 (medium)",
+  "ms": 0,
+  "llmCalls": 0,
+  "fallback": false
+ },
+ {
+  "type": "handoff",
+  "from": "planner",
+  "to": "comms",
+  "note": "10 tasks"
+ },
+ {
+  "type": "handoff",
+  "from": "risk",
+  "to": "comms",
+  "note": "Risk medium"
+ },
+ {
+  "type": "agent_start",
+  "agent": "comms",
+  "model": "mock",
+  "input": "risk=medium · 10 tasks"
+ },
+ {
+  "type": "agent_done",
+  "agent": "comms",
+  "summary": "Manager email, engineer Slack, customer notice",
+  "ms": 0,
+  "llmCalls": 0,
+  "fallback": false
+ },
+ {
+  "type": "handoff",
+  "from": "comms",
+  "to": "verifier",
+  "note": "Full pack ready for checks"
+ },
+ {
+  "type": "agent_start",
+  "agent": "verifier",
+  "model": "mock",
+  "input": "10 tasks · 5 systems"
+ },
+ {
+  "type": "verifier_loop",
+  "issues": [
+   "No task covers BI Dashboards (bi-dashboards, medium, direct)."
+  ]
+ },
+ {
+  "type": "handoff",
+  "from": "verifier",
+  "to": "planner",
+  "note": "1 gap(s) sent back"
+ },
+ {
+  "type": "agent_start",
+  "agent": "planner",
+  "model": "mock",
+  "input": "Fix verifier gaps"
+ },
+ {
+  "type": "agent_done",
+  "agent": "planner",
+  "summary": "Added 1 task(s) for verifier gaps",
+  "ms": 0,
+  "llmCalls": 0,
+  "fallback": false
+ },
+ {
+  "type": "handoff",
+  "from": "planner",
+  "to": "verifier",
+  "note": "Re-check"
+ },
+ {
+  "type": "tool_call",
+  "agent": "verifier",
+  "tool": "check_coverage",
+  "args": {
+   "rules": 4
+  },
+  "result": "PASS Every directly impacted or critical system has a task: 4 system(s) covered\nPASS Reversible change has a rollback step: Rollback task present\nPASS Customer-facing impact has a customer notice: Customer notice drafted\nPASS All cited systems exist in the service catalog: 5 system(s) verified against catalog"
+ },
+ {
+  "type": "agent_done",
+  "agent": "verifier",
+  "summary": "4/4 checks pass · confidence 95% · looped back once",
+  "ms": 1,
+  "llmCalls": 0,
+  "fallback": false
+ },
+ {
+  "type": "final",
+  "pack": {
+   "brief": {
+    "title": "Move reporting DB to EU region",
+    "changeType": "infrastructure_migration",
+    "summary": [
+     "To meet a new data residency requirement, the Data Platform team will move the Reporting Database and its replication from the US-East region to EU-West.",
+     "Expect a 4-hour read-only window on a Saturday night.",
+     "BI dashboards and the finance month-end exports read from this database, and month-end close falls in the same week.",
+     "The old database will be kept for 30 days so we can roll back."
+    ],
+    "keywords": [
+     "replication",
+     "dashboards",
+     "reporting",
+     "month-end",
+     "finance",
+     "exports"
+    ],
+    "timeline": "4-hour read-only window on a Saturday night",
+    "reversible": true,
+    "customerImpact": false
+   },
+   "impact": [
+    {
+     "id": "data-warehouse",
+     "name": "Data Warehouse",
+     "team": "Data Platform",
+     "tier": "high",
+     "customerFacing": false,
+     "dataClass": "PII",
+     "impact": "direct",
+     "reason": "Matches \"replication\" in the change request."
+    },
+    {
+     "id": "reporting-db",
+     "name": "Reporting Database",
+     "team": "Data Platform",
+     "tier": "high",
+     "customerFacing": false,
+     "dataClass": "PII",
+     "impact": "direct",
+     "reason": "Matches \"reporting\" in the change request."
+    },
+    {
+     "id": "finance-exports",
+     "name": "Finance Month-End Exports",
+     "team": "Finance Systems",
+     "tier": "high",
+     "customerFacing": false,
+     "dataClass": "confidential",
+     "impact": "direct",
+     "reason": "Matches \"month-end\" in the change request."
+    },
+    {
+     "id": "bi-dashboards",
+     "name": "BI Dashboards",
+     "team": "Analytics",
+     "tier": "medium",
+     "customerFacing": false,
+     "dataClass": "internal",
+     "impact": "direct",
+     "reason": "Matches \"dashboards\" in the change request."
+    },
+    {
+     "id": "marketing-automation",
+     "name": "Marketing Automation",
+     "team": "Growth",
+     "tier": "medium",
+     "customerFacing": true,
+     "dataClass": "PII",
+     "impact": "downstream",
+     "reason": "Depends on Data Warehouse."
+    }
+   ],
+   "tasks": [
+    {
+     "title": "Confirm data residency and compliance sign-off for the target region",
+     "systemId": "all",
+     "ownerTeam": "Change Owner",
+     "priority": "P1",
+     "phase": "prepare",
+     "id": "T1"
+    },
+    {
+     "title": "Provision target infrastructure and replicate data",
+     "systemId": "all",
+     "ownerTeam": "Change Owner",
+     "priority": "P1",
+     "phase": "prepare",
+     "id": "T2"
+    },
+    {
+     "title": "Run data consistency checks between source and target",
+     "systemId": "all",
+     "ownerTeam": "Change Owner",
+     "priority": "P2",
+     "phase": "verify",
+     "id": "T3"
+    },
+    {
+     "title": "Update connection strings and secrets for dependent systems",
+     "systemId": "all",
+     "ownerTeam": "Change Owner",
+     "priority": "P2",
+     "phase": "prepare",
+     "id": "T4"
+    },
+    {
+     "title": "Schedule maintenance window and freeze dependent changes",
+     "systemId": "all",
+     "ownerTeam": "Change Owner",
+     "priority": "P2",
+     "phase": "prepare",
+     "id": "T5"
+    },
+    {
+     "title": "Execute cutover with rollback checkpoint",
+     "systemId": "all",
+     "ownerTeam": "Change Owner",
+     "priority": "P2",
+     "phase": "execute",
+     "id": "T6"
+    },
+    {
+     "title": "Update and validate Data Warehouse for: Move reporting DB to EU region",
+     "systemId": "data-warehouse",
+     "ownerTeam": "Data Platform",
+     "priority": "P2",
+     "phase": "execute",
+     "id": "T7"
+    },
+    {
+     "title": "Update and validate Reporting Database for: Move reporting DB to EU region",
+     "systemId": "reporting-db",
+     "ownerTeam": "Data Platform",
+     "priority": "P2",
+     "phase": "execute",
+     "id": "T8"
+    },
+    {
+     "title": "Update and validate Finance Month-End Exports for: Move reporting DB to EU region",
+     "systemId": "finance-exports",
+     "ownerTeam": "Finance Systems",
+     "priority": "P2",
+     "phase": "execute",
+     "id": "T9"
+    },
+    {
+     "title": "Regression-test Marketing Automation against the changed dependency",
+     "systemId": "marketing-automation",
+     "ownerTeam": "Growth",
+     "priority": "P3",
+     "phase": "verify",
+     "id": "T10"
+    },
+    {
+     "title": "Plan, implement and validate the change for BI Dashboards",
+     "systemId": "bi-dashboards",
+     "ownerTeam": "Analytics",
+     "priority": "P2",
+     "phase": "prepare",
+     "id": "T11",
+     "addedByVerifier": true
+    }
+   ],
+   "risk": {
+    "score": 36,
+    "level": "medium",
+    "factors": [
+     {
+      "label": "1 customer-facing system(s)",
+      "points": 4
+     },
+     {
+      "label": "Touches PII/PCI data in 3 system(s)",
+      "points": 9
+     },
+     {
+      "label": "Coordination across 4 teams",
+      "points": 8
+     },
+     {
+      "label": "Overlaps a financial close period",
+      "points": 5
+     },
+     {
+      "label": "Requires a downtime or read-only window",
+      "points": 5
+     },
+     {
+      "label": "Out-of-hours cutover",
+      "points": 5
+     }
+    ],
+    "explanation": "Blast radius is medium (36/100), driven mainly by touches pii/pci data in 3 system(s) and coordination across 4 teams.",
+    "mitigations": [
+     "Keep a tested rollback checkpoint until the change has been stable for one week.",
+     "Roll out in phases behind a feature flag, starting with internal or low-traffic users.",
+     "Announce a change freeze on dependent systems during the cutover window.",
+     "Brief customer support with macros and publish a customer notice in advance.",
+     "Move the cutover outside the finance close week."
+    ]
+   },
+   "comms": {
+    "managerEmail": {
+     "subject": "[Action needed] Move reporting DB to EU region: medium risk change",
+     "body": "Hi all,\n\nTo meet a new data residency requirement, the Data Platform team will move the Reporting Database and its replication from the US-East region to EU-West. Expect a 4-hour read-only window on a Saturday night. BI dashboards and the finance month-end exports read from this database, and month-end close falls in the same week. The old database will be kept for 30 days so we can roll back.\n\nTimeline: 4-hour read-only window on a Saturday night.\nRisk: MEDIUM (36/100). Blast radius is medium (36/100), driven mainly by touches pii/pci data in 3 system(s) and coordination across 4 teams.\n\nTeams involved: Data Platform, Finance Systems, Analytics, Growth.\n\nPlease confirm an owner for your team's tasks in the rollout plan and flag any conflicts with the timeline by end of week.\n\nThanks,\nChange Management"
+    },
+    "engineerSlack": ":rotating_light: *Move reporting DB to EU region*\n• When: 4-hour read-only window on a Saturday night\n• Risk: medium (36/100)\n• Teams: Data Platform, Finance Systems, Analytics, Growth\n• Rollback: available\nCheck your team's tasks in the rollout pack and raise blockers in #change-control.",
+    "customerNotice": "We're making an improvement to our services (move reporting db to eu region). Timing: 4-hour read-only window on a Saturday night. Most customers won't need to do anything. If action is needed, we'll contact you directly in advance."
+   },
+   "verification": {
+    "passed": true,
+    "checks": [
+     {
+      "rule": "Every directly impacted or critical system has a task",
+      "passed": true,
+      "detail": "4 system(s) covered"
+     },
+     {
+      "rule": "Reversible change has a rollback step",
+      "passed": true,
+      "detail": "Rollback task present"
+     },
+     {
+      "rule": "Customer-facing impact has a customer notice",
+      "passed": true,
+      "detail": "Customer notice drafted"
+     },
+     {
+      "rule": "All cited systems exist in the service catalog",
+      "passed": true,
+      "detail": "5 system(s) verified against catalog"
+     }
+    ],
+    "loopedBack": true,
+    "tasksAdded": 1,
+    "confidence": 95,
+    "reviewNotes": [
+     "11 tasks across 5 owner teams.",
+     "Risk is manageable with the planned mitigations."
+    ]
+   },
+   "stats": {
+    "llmCalls": 0,
+    "durationMs": 3,
+    "mode": "mock"
+   }
+  }
+ }
+]

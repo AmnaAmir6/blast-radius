@@ -1,0 +1,489 @@
+[
+ {
+  "type": "run_start",
+  "mode": "mock",
+  "input": "Customer Engagement will replace the current email vendor (MailFlux) with a new provider because the contract ends next quarter. Order receipts, password reset emails, and marketing newsletters all go through the Notification Service and Marketing Automation via MailFlux. We plan to run both vendors in parallel and shift traffic gradually. Sender domain warm-up is needed to protect deliverability."
+ },
+ {
+  "type": "agent_start",
+  "agent": "interpreter",
+  "model": "mock",
+  "input": "Customer Engagement will replace the current email vendor (MailFlux) with a new provider because the contract ends next quarter. Order receipts, password reset "
+ },
+ {
+  "type": "agent_done",
+  "agent": "interpreter",
+  "summary": "vendor replacement · 5 search terms · reversible",
+  "ms": 0,
+  "llmCalls": 0,
+  "fallback": false
+ },
+ {
+  "type": "handoff",
+  "from": "interpreter",
+  "to": "mapper",
+  "note": "Search terms: email, deliverability, marketing, receipts, mailflux"
+ },
+ {
+  "type": "agent_start",
+  "agent": "mapper",
+  "model": "mock",
+  "input": "email, deliverability, marketing, receipts, mailflux"
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "search_catalog",
+  "args": {
+   "query": "email"
+  },
+  "result": "notification-service | Notification Service | team=Customer Engagement | tier=high | customerFacing=true | data=PII\nemail-provider | Email Provider Integration (MailFlux) | team=Customer Engagement | tier=high | customerFacing=true | data=PII"
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "search_catalog",
+  "args": {
+   "query": "deliverability"
+  },
+  "result": "email-provider | Email Provider Integration (MailFlux) | team=Customer Engagement | tier=high | customerFacing=true | data=PII"
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "search_catalog",
+  "args": {
+   "query": "marketing"
+  },
+  "result": "marketing-automation | Marketing Automation | team=Growth | tier=medium | customerFacing=true | data=PII"
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "search_catalog",
+  "args": {
+   "query": "receipts"
+  },
+  "result": "notification-service | Notification Service | team=Customer Engagement | tier=high | customerFacing=true | data=PII"
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "search_catalog",
+  "args": {
+   "query": "mailflux"
+  },
+  "result": "email-provider | Email Provider Integration (MailFlux) | team=Customer Engagement | tier=high | customerFacing=true | data=PII"
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "get_dependents",
+  "args": {
+   "system_id": "notification-service"
+  },
+  "result": "support-portal | Customer Support Portal | team=Customer Care Tech | tier=medium | customerFacing=false | data=PII"
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "get_dependents",
+  "args": {
+   "system_id": "email-provider"
+  },
+  "result": "notification-service | Notification Service | team=Customer Engagement | tier=high | customerFacing=true | data=PII\nmarketing-automation | Marketing Automation | team=Growth | tier=medium | customerFacing=true | data=PII"
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "get_dependents",
+  "args": {
+   "system_id": "marketing-automation"
+  },
+  "result": "No dependents."
+ },
+ {
+  "type": "agent_done",
+  "agent": "mapper",
+  "summary": "3 direct · 1 downstream systems",
+  "ms": 0,
+  "llmCalls": 0,
+  "fallback": false
+ },
+ {
+  "type": "handoff",
+  "from": "mapper",
+  "to": "planner",
+  "note": "4 impacted systems"
+ },
+ {
+  "type": "handoff",
+  "from": "mapper",
+  "to": "risk",
+  "note": "Runs in parallel with the Task Planner"
+ },
+ {
+  "type": "agent_start",
+  "agent": "planner",
+  "model": "mock",
+  "input": "vendor_replacement · 4 systems"
+ },
+ {
+  "type": "tool_call",
+  "agent": "planner",
+  "tool": "get_task_template",
+  "args": {
+   "changeType": "vendor_replacement"
+  },
+  "result": "1. Complete security and privacy review of the new vendor\n2. Sign data processing agreement and confirm data residency\n3. Implement new vendor integration behind a feature flag\n4. Migrate templates, configuration and sender reputation\n5. Run parallel sending / shadow traffic and compare results\n6. Gradual traffic shift (10% / 50% / 100%) with monitoring\n7. Keep old vendor as fallback until stable, then terminate contract"
+ },
+ {
+  "type": "agent_start",
+  "agent": "risk",
+  "model": "mock",
+  "input": "4 systems · reversible=true"
+ },
+ {
+  "type": "tool_call",
+  "agent": "risk",
+  "tool": "score_risk",
+  "args": {
+   "systems": 4,
+   "reversible": true
+  },
+  "result": "score=30 (medium)\n+12 3 customer-facing system(s)\n+12 Touches PII/PCI data in 4 system(s)\n+6 Coordination across 3 teams"
+ },
+ {
+  "type": "agent_done",
+  "agent": "planner",
+  "summary": "9 tasks · 2 P1",
+  "ms": 0,
+  "llmCalls": 0,
+  "fallback": false
+ },
+ {
+  "type": "agent_done",
+  "agent": "risk",
+  "summary": "Blast radius 30/100 (medium)",
+  "ms": 0,
+  "llmCalls": 0,
+  "fallback": false
+ },
+ {
+  "type": "handoff",
+  "from": "planner",
+  "to": "comms",
+  "note": "9 tasks"
+ },
+ {
+  "type": "handoff",
+  "from": "risk",
+  "to": "comms",
+  "note": "Risk medium"
+ },
+ {
+  "type": "agent_start",
+  "agent": "comms",
+  "model": "mock",
+  "input": "risk=medium · 9 tasks"
+ },
+ {
+  "type": "agent_done",
+  "agent": "comms",
+  "summary": "Manager email, engineer Slack, customer notice",
+  "ms": 0,
+  "llmCalls": 0,
+  "fallback": false
+ },
+ {
+  "type": "handoff",
+  "from": "comms",
+  "to": "verifier",
+  "note": "Full pack ready for checks"
+ },
+ {
+  "type": "agent_start",
+  "agent": "verifier",
+  "model": "mock",
+  "input": "9 tasks · 4 systems"
+ },
+ {
+  "type": "verifier_loop",
+  "issues": [
+   "No task covers Marketing Automation (marketing-automation, medium, direct).",
+   "The change is reversible but no task defines the rollback procedure."
+  ]
+ },
+ {
+  "type": "handoff",
+  "from": "verifier",
+  "to": "planner",
+  "note": "2 gap(s) sent back"
+ },
+ {
+  "type": "agent_start",
+  "agent": "planner",
+  "model": "mock",
+  "input": "Fix verifier gaps"
+ },
+ {
+  "type": "agent_done",
+  "agent": "planner",
+  "summary": "Added 2 task(s) for verifier gaps",
+  "ms": 0,
+  "llmCalls": 0,
+  "fallback": false
+ },
+ {
+  "type": "handoff",
+  "from": "planner",
+  "to": "verifier",
+  "note": "Re-check"
+ },
+ {
+  "type": "tool_call",
+  "agent": "verifier",
+  "tool": "check_coverage",
+  "args": {
+   "rules": 4
+  },
+  "result": "PASS Every directly impacted or critical system has a task: 3 system(s) covered\nPASS Reversible change has a rollback step: Rollback task present\nPASS Customer-facing impact has a customer notice: Customer notice drafted\nPASS All cited systems exist in the service catalog: 4 system(s) verified against catalog"
+ },
+ {
+  "type": "agent_done",
+  "agent": "verifier",
+  "summary": "4/4 checks pass · confidence 95% · looped back once",
+  "ms": 0,
+  "llmCalls": 0,
+  "fallback": false
+ },
+ {
+  "type": "final",
+  "pack": {
+   "brief": {
+    "title": "Replace email provider",
+    "changeType": "vendor_replacement",
+    "summary": [
+     "Customer Engagement will replace the current email vendor (MailFlux) with a new provider because the contract ends next quarter.",
+     "Order receipts, password reset emails, and marketing newsletters all go through the Notification Service and Marketing Automation via MailFlux.",
+     "We plan to run both vendors in parallel and shift traffic gradually.",
+     "Sender domain warm-up is needed to protect deliverability."
+    ],
+    "keywords": [
+     "email",
+     "deliverability",
+     "marketing",
+     "receipts",
+     "mailflux"
+    ],
+    "timeline": "next quarter",
+    "reversible": true,
+    "customerImpact": true
+   },
+   "impact": [
+    {
+     "id": "notification-service",
+     "name": "Notification Service",
+     "team": "Customer Engagement",
+     "tier": "high",
+     "customerFacing": true,
+     "dataClass": "PII",
+     "impact": "direct",
+     "reason": "Matches \"email\" in the change request."
+    },
+    {
+     "id": "email-provider",
+     "name": "Email Provider Integration (MailFlux)",
+     "team": "Customer Engagement",
+     "tier": "high",
+     "customerFacing": true,
+     "dataClass": "PII",
+     "impact": "direct",
+     "reason": "Matches \"email\" in the change request."
+    },
+    {
+     "id": "marketing-automation",
+     "name": "Marketing Automation",
+     "team": "Growth",
+     "tier": "medium",
+     "customerFacing": true,
+     "dataClass": "PII",
+     "impact": "direct",
+     "reason": "Matches \"marketing\" in the change request."
+    },
+    {
+     "id": "support-portal",
+     "name": "Customer Support Portal",
+     "team": "Customer Care Tech",
+     "tier": "medium",
+     "customerFacing": false,
+     "dataClass": "PII",
+     "impact": "downstream",
+     "reason": "Depends on Notification Service."
+    }
+   ],
+   "tasks": [
+    {
+     "title": "Complete security and privacy review of the new vendor",
+     "systemId": "all",
+     "ownerTeam": "Change Owner",
+     "priority": "P1",
+     "phase": "prepare",
+     "id": "T1"
+    },
+    {
+     "title": "Sign data processing agreement and confirm data residency",
+     "systemId": "all",
+     "ownerTeam": "Change Owner",
+     "priority": "P1",
+     "phase": "prepare",
+     "id": "T2"
+    },
+    {
+     "title": "Implement new vendor integration behind a feature flag",
+     "systemId": "all",
+     "ownerTeam": "Change Owner",
+     "priority": "P2",
+     "phase": "execute",
+     "id": "T3"
+    },
+    {
+     "title": "Migrate templates, configuration and sender reputation",
+     "systemId": "all",
+     "ownerTeam": "Change Owner",
+     "priority": "P2",
+     "phase": "prepare",
+     "id": "T4"
+    },
+    {
+     "title": "Run parallel sending / shadow traffic and compare results",
+     "systemId": "all",
+     "ownerTeam": "Change Owner",
+     "priority": "P2",
+     "phase": "prepare",
+     "id": "T5"
+    },
+    {
+     "title": "Gradual traffic shift (10% / 50% / 100%) with monitoring",
+     "systemId": "all",
+     "ownerTeam": "Change Owner",
+     "priority": "P2",
+     "phase": "execute",
+     "id": "T6"
+    },
+    {
+     "title": "Update and validate Notification Service for: Replace email provider",
+     "systemId": "notification-service",
+     "ownerTeam": "Customer Engagement",
+     "priority": "P2",
+     "phase": "execute",
+     "id": "T7"
+    },
+    {
+     "title": "Update and validate Email Provider Integration (MailFlux) for: Replace email provider",
+     "systemId": "email-provider",
+     "ownerTeam": "Customer Engagement",
+     "priority": "P2",
+     "phase": "execute",
+     "id": "T8"
+    },
+    {
+     "title": "Regression-test Customer Support Portal against the changed dependency",
+     "systemId": "support-portal",
+     "ownerTeam": "Customer Care Tech",
+     "priority": "P3",
+     "phase": "verify",
+     "id": "T9"
+    },
+    {
+     "title": "Plan, implement and validate the change for Marketing Automation",
+     "systemId": "marketing-automation",
+     "ownerTeam": "Growth",
+     "priority": "P2",
+     "phase": "prepare",
+     "id": "T10",
+     "addedByVerifier": true
+    },
+    {
+     "title": "Document and rehearse the rollback procedure",
+     "systemId": "all",
+     "ownerTeam": "Change Owner",
+     "priority": "P1",
+     "phase": "prepare",
+     "id": "T11",
+     "addedByVerifier": true
+    }
+   ],
+   "risk": {
+    "score": 30,
+    "level": "medium",
+    "factors": [
+     {
+      "label": "3 customer-facing system(s)",
+      "points": 12
+     },
+     {
+      "label": "Touches PII/PCI data in 4 system(s)",
+      "points": 12
+     },
+     {
+      "label": "Coordination across 3 teams",
+      "points": 6
+     }
+    ],
+    "explanation": "Blast radius is medium (30/100), driven mainly by 3 customer-facing system(s) and touches pii/pci data in 4 system(s).",
+    "mitigations": [
+     "Keep a tested rollback checkpoint until the change has been stable for one week.",
+     "Roll out in phases behind a feature flag, starting with internal or low-traffic users.",
+     "Announce a change freeze on dependent systems during the cutover window.",
+     "Brief customer support with macros and publish a customer notice in advance."
+    ]
+   },
+   "comms": {
+    "managerEmail": {
+     "subject": "[Action needed] Replace email provider: medium risk change",
+     "body": "Hi all,\n\nCustomer Engagement will replace the current email vendor (MailFlux) with a new provider because the contract ends next quarter. Order receipts, password reset emails, and marketing newsletters all go through the Notification Service and Marketing Automation via MailFlux. We plan to run both vendors in parallel and shift traffic gradually. Sender domain warm-up is needed to protect deliverability.\n\nTimeline: next quarter.\nRisk: MEDIUM (30/100). Blast radius is medium (30/100), driven mainly by 3 customer-facing system(s) and touches pii/pci data in 4 system(s).\n\nTeams involved: Customer Engagement, Growth, Customer Care Tech.\n\nPlease confirm an owner for your team's tasks in the rollout plan and flag any conflicts with the timeline by end of week.\n\nThanks,\nChange Management"
+    },
+    "engineerSlack": ":rotating_light: *Replace email provider*\n• When: next quarter\n• Risk: medium (30/100)\n• Teams: Customer Engagement, Growth, Customer Care Tech\n• Rollback: available\nCheck your team's tasks in the rollout pack and raise blockers in #change-control.",
+    "customerNotice": "We're making an improvement to our services (replace email provider). Timing: next quarter. Most customers won't need to do anything. If action is needed, we'll contact you directly in advance."
+   },
+   "verification": {
+    "passed": true,
+    "checks": [
+     {
+      "rule": "Every directly impacted or critical system has a task",
+      "passed": true,
+      "detail": "3 system(s) covered"
+     },
+     {
+      "rule": "Reversible change has a rollback step",
+      "passed": true,
+      "detail": "Rollback task present"
+     },
+     {
+      "rule": "Customer-facing impact has a customer notice",
+      "passed": true,
+      "detail": "Customer notice drafted"
+     },
+     {
+      "rule": "All cited systems exist in the service catalog",
+      "passed": true,
+      "detail": "4 system(s) verified against catalog"
+     }
+    ],
+    "loopedBack": true,
+    "tasksAdded": 2,
+    "confidence": 95,
+    "reviewNotes": [
+     "11 tasks across 4 owner teams.",
+     "Risk is manageable with the planned mitigations."
+    ]
+   },
+   "stats": {
+    "llmCalls": 0,
+    "durationMs": 0,
+    "mode": "mock"
+   }
+  }
+ }
+]

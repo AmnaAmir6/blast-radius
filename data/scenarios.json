@@ -1,0 +1,20 @@
+[
+  {
+    "id": "auth-v1-sunset",
+    "title": "Sunset Auth API v1",
+    "tagline": "Move every consumer to OAuth 2.0 tokens",
+    "text": "The Identity Platform team will sunset Auth API v1 (legacy session tokens) on 15 January. All consumers must move to the OAuth 2.0 token flow on API v2. The API gateway will stop routing /v1/auth traffic after the cutover. Mobile apps still on old versions use v1 login, and two partner integrations on the Partner API also call v1. Rolling back after old tokens are revoked is not possible."
+  },
+  {
+    "id": "reporting-region-move",
+    "title": "Move reporting DB to EU region",
+    "tagline": "Data residency move with a downtime window",
+    "text": "To meet a new data residency requirement, the Data Platform team will move the Reporting Database and its replication from the US-East region to EU-West. Expect a 4-hour read-only window on a Saturday night. BI dashboards and the finance month-end exports read from this database, and month-end close falls in the same week. The old database will be kept for 30 days so we can roll back."
+  },
+  {
+    "id": "email-vendor-swap",
+    "title": "Replace email provider",
+    "tagline": "Swap MailFlux for a new email vendor",
+    "text": "Customer Engagement will replace the current email vendor (MailFlux) with a new provider because the contract ends next quarter. Order receipts, password reset emails, and marketing newsletters all go through the Notification Service and Marketing Automation via MailFlux. We plan to run both vendors in parallel and shift traffic gradually. Sender domain warm-up is needed to protect deliverability."
+  }
+]

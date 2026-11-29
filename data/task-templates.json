@@ -1,0 +1,46 @@
+{
+  "api_deprecation": [
+    "Inventory all consumers of the deprecated endpoint using gateway logs",
+    "Publish migration guide and deprecation timeline",
+    "Add deprecation headers / warnings to old endpoint responses",
+    "Migrate each internal consumer and verify in staging",
+    "Notify external partners with a dated cutover plan",
+    "Monitor old-endpoint traffic until it reaches zero",
+    "Disable old endpoint behind a feature flag (reversible step)",
+    "Remove old endpoint code and docs after the grace period"
+  ],
+  "infrastructure_migration": [
+    "Confirm data residency and compliance sign-off for the target region",
+    "Provision target infrastructure and replicate data",
+    "Run data consistency checks between source and target",
+    "Update connection strings and secrets for dependent systems",
+    "Schedule maintenance window and freeze dependent changes",
+    "Execute cutover with rollback checkpoint",
+    "Validate dependent dashboards, exports and jobs post-cutover",
+    "Decommission source after the retention period"
+  ],
+  "vendor_replacement": [
+    "Complete security and privacy review of the new vendor",
+    "Sign data processing agreement and confirm data residency",
+    "Implement new vendor integration behind a feature flag",
+    "Migrate templates, configuration and sender reputation",
+    "Run parallel sending / shadow traffic and compare results",
+    "Gradual traffic shift (10% / 50% / 100%) with monitoring",
+    "Keep old vendor as fallback until stable, then terminate contract"
+  ],
+  "security_change": [
+    "Assess affected users, services and credentials",
+    "Communicate the change and timeline to affected teams",
+    "Roll out to a pilot group first",
+    "Update runbooks and support macros",
+    "Enforce change for all users",
+    "Audit and report compliance"
+  ],
+  "other": [
+    "Clarify scope and success criteria with the change owner",
+    "Identify affected systems and owners",
+    "Plan rollout and rollback steps",
+    "Communicate with stakeholders",
+    "Execute, monitor and close out"
+  ]
+}

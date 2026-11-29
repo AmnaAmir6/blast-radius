@@ -1,0 +1,595 @@
+[
+ {
+  "type": "run_start",
+  "mode": "mock",
+  "input": "The Identity Platform team will sunset Auth API v1 (legacy session tokens) on 15 January. All consumers must move to the OAuth 2.0 token flow on API v2. The API gateway will stop routing /v1/auth traffic after the cutover. Mobile apps still on old versions use v1 login, and two partner integrations on the Partner API also call v1. Rolling back after old tokens are revoked is not possible."
+ },
+ {
+  "type": "agent_start",
+  "agent": "interpreter",
+  "model": "mock",
+  "input": "The Identity Platform team will sunset Auth API v1 (legacy session tokens) on 15 January. All consumers must move to the OAuth 2.0 token flow on API v2. The API"
+ },
+ {
+  "type": "agent_done",
+  "agent": "interpreter",
+  "summary": "api deprecation · 8 search terms · irreversible",
+  "ms": 2,
+  "llmCalls": 0,
+  "fallback": false
+ },
+ {
+  "type": "handoff",
+  "from": "interpreter",
+  "to": "mapper",
+  "note": "Search terms: api v1, oauth, gateway, session, mobile, login, token, auth"
+ },
+ {
+  "type": "agent_start",
+  "agent": "mapper",
+  "model": "mock",
+  "input": "api v1, oauth, gateway, session, mobile, login, token, auth"
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "search_catalog",
+  "args": {
+   "query": "api v1"
+  },
+  "result": "auth-service | Auth Service | team=Identity Platform | tier=critical | customerFacing=true | data=PII\npartner-api | Partner API | team=Partnerships Engineering | tier=high | customerFacing=true | data=internal"
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "search_catalog",
+  "args": {
+   "query": "oauth"
+  },
+  "result": "auth-service | Auth Service | team=Identity Platform | tier=critical | customerFacing=true | data=PII\npartner-api | Partner API | team=Partnerships Engineering | tier=high | customerFacing=true | data=internal"
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "search_catalog",
+  "args": {
+   "query": "gateway"
+  },
+  "result": "api-gateway | API Gateway | team=Platform Engineering | tier=critical | customerFacing=true | data=internal"
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "search_catalog",
+  "args": {
+   "query": "session"
+  },
+  "result": "auth-service | Auth Service | team=Identity Platform | tier=critical | customerFacing=true | data=PII"
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "search_catalog",
+  "args": {
+   "query": "mobile"
+  },
+  "result": "mobile-bff | Mobile Backend-for-Frontend | team=Mobile | tier=high | customerFacing=true | data=internal"
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "search_catalog",
+  "args": {
+   "query": "login"
+  },
+  "result": "auth-service | Auth Service | team=Identity Platform | tier=critical | customerFacing=true | data=PII"
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "get_dependents",
+  "args": {
+   "system_id": "auth-service"
+  },
+  "result": "api-gateway | API Gateway | team=Platform Engineering | tier=critical | customerFacing=true | data=internal\nmobile-bff | Mobile Backend-for-Frontend | team=Mobile | tier=high | customerFacing=true | data=internal\ncart-service | Cart Service | team=Checkout | tier=critical | customerFacing=true | data=internal\npayments-service | Payments Service | team=Checkout | tier=critical | customerFacing=true | data=PCI\npartner-api | Partner API | team=Partnerships Engineering | tier=high | customerFacing=true | data=internal\nsupport-portal | Customer Support Portal | team=Customer Care Tech | tier=medium | customerFacing=false | data=PII"
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "get_dependents",
+  "args": {
+   "system_id": "partner-api"
+  },
+  "result": "No dependents."
+ },
+ {
+  "type": "tool_call",
+  "agent": "mapper",
+  "tool": "get_dependents",
+  "args": {
+   "system_id": "api-gateway"
+  },
+  "result": "web-storefront | Web Storefront | team=Digital Experience | tier=critical | customerFacing=true | data=internal\nmobile-bff | Mobile Backend-for-Frontend | team=Mobile | tier=high | customerFacing=true | data=internal\npartner-api | Partner API | team=Partnerships Engineering | tier=high | customerFacing=true | data=internal"
+ },
+ {
+  "type": "agent_done",
+  "agent": "mapper",
+  "summary": "4 direct · 4 downstream systems",
+  "ms": 1,
+  "llmCalls": 0,
+  "fallback": false
+ },
+ {
+  "type": "handoff",
+  "from": "mapper",
+  "to": "planner",
+  "note": "8 impacted systems"
+ },
+ {
+  "type": "handoff",
+  "from": "mapper",
+  "to": "risk",
+  "note": "Runs in parallel with the Task Planner"
+ },
+ {
+  "type": "agent_start",
+  "agent": "planner",
+  "model": "mock",
+  "input": "api_deprecation · 8 systems"
+ },
+ {
+  "type": "tool_call",
+  "agent": "planner",
+  "tool": "get_task_template",
+  "args": {
+   "changeType": "api_deprecation"
+  },
+  "result": "1. Inventory all consumers of the deprecated endpoint using gateway logs\n2. Publish migration guide and deprecation timeline\n3. Add deprecation headers / warnings to old endpoint responses\n4. Migrate each internal consumer and verify in staging\n5. Notify external partners with a dated cutover plan\n6. Monitor old-endpoint traffic until it reaches zero\n7. Disable old endpoint behind a feature flag (reversible step)\n8. Remove old endpoint code and docs after the grace period"
+ },
+ {
+  "type": "agent_start",
+  "agent": "risk",
+  "model": "mock",
+  "input": "8 systems · reversible=false"
+ },
+ {
+  "type": "tool_call",
+  "agent": "risk",
+  "tool": "score_risk",
+  "args": {
+   "systems": 8,
+   "reversible": false
+  },
+  "result": "score=84 (high)\n+25 5 critical-tier system(s) affected\n+20 7 customer-facing system(s)\n+9 Touches PII/PCI data in 3 system(s)\n+10 Coordination across 7 teams\n+20 Change is not reversible"
+ },
+ {
+  "type": "agent_done",
+  "agent": "planner",
+  "summary": "14 tasks · 4 P1",
+  "ms": 0,
+  "llmCalls": 0,
+  "fallback": false
+ },
+ {
+  "type": "agent_done",
+  "agent": "risk",
+  "summary": "Blast radius 84/100 (high)",
+  "ms": 0,
+  "llmCalls": 0,
+  "fallback": false
+ },
+ {
+  "type": "handoff",
+  "from": "planner",
+  "to": "comms",
+  "note": "14 tasks"
+ },
+ {
+  "type": "handoff",
+  "from": "risk",
+  "to": "comms",
+  "note": "Risk high"
+ },
+ {
+  "type": "agent_start",
+  "agent": "comms",
+  "model": "mock",
+  "input": "risk=high · 14 tasks"
+ },
+ {
+  "type": "agent_done",
+  "agent": "comms",
+  "summary": "Manager email, engineer Slack, customer notice",
+  "ms": 1,
+  "llmCalls": 0,
+  "fallback": false
+ },
+ {
+  "type": "handoff",
+  "from": "comms",
+  "to": "verifier",
+  "note": "Full pack ready for checks"
+ },
+ {
+  "type": "agent_start",
+  "agent": "verifier",
+  "model": "mock",
+  "input": "14 tasks · 8 systems"
+ },
+ {
+  "type": "verifier_loop",
+  "issues": [
+   "The change cannot be rolled back but there is no go/no-go gate or backup task before the point of no return.",
+   "Risk is high but no change freeze or maintenance window is planned for dependent systems."
+  ]
+ },
+ {
+  "type": "handoff",
+  "from": "verifier",
+  "to": "planner",
+  "note": "2 gap(s) sent back"
+ },
+ {
+  "type": "agent_start",
+  "agent": "planner",
+  "model": "mock",
+  "input": "Fix verifier gaps"
+ },
+ {
+  "type": "agent_done",
+  "agent": "planner",
+  "summary": "Added 2 task(s) for verifier gaps",
+  "ms": 0,
+  "llmCalls": 0,
+  "fallback": false
+ },
+ {
+  "type": "handoff",
+  "from": "planner",
+  "to": "verifier",
+  "note": "Re-check"
+ },
+ {
+  "type": "tool_call",
+  "agent": "verifier",
+  "tool": "check_coverage",
+  "args": {
+   "rules": 5
+  },
+  "result": "PASS Every directly impacted or critical system has a task: 7 system(s) covered\nPASS Irreversible change has a go/no-go gate: Go/no-go gate present\nPASS High-risk change has a freeze/maintenance window: Freeze window planned\nPASS Customer-facing impact has a customer notice: Customer notice drafted\nPASS All cited systems exist in the service catalog: 8 system(s) verified against catalog"
+ },
+ {
+  "type": "agent_done",
+  "agent": "verifier",
+  "summary": "5/5 checks pass · confidence 95% · looped back once",
+  "ms": 0,
+  "llmCalls": 0,
+  "fallback": false
+ },
+ {
+  "type": "final",
+  "pack": {
+   "brief": {
+    "title": "Sunset Auth API v1",
+    "changeType": "api_deprecation",
+    "summary": [
+     "The Identity Platform team will sunset Auth API v1 (legacy session tokens) on 15 January.",
+     "All consumers must move to the OAuth 2.0 token flow on API v2.",
+     "The API gateway will stop routing /v1/auth traffic after the cutover.",
+     "Mobile apps still on old versions use v1 login, and two partner integrations on the Partner API also call v1."
+    ],
+    "keywords": [
+     "api v1",
+     "oauth",
+     "gateway",
+     "session",
+     "mobile",
+     "login",
+     "token",
+     "auth"
+    ],
+    "timeline": "15 January",
+    "reversible": false,
+    "customerImpact": true
+   },
+   "impact": [
+    {
+     "id": "auth-service",
+     "name": "Auth Service",
+     "team": "Identity Platform",
+     "tier": "critical",
+     "customerFacing": true,
+     "dataClass": "PII",
+     "impact": "direct",
+     "reason": "Matches \"api v1\" in the change request."
+    },
+    {
+     "id": "api-gateway",
+     "name": "API Gateway",
+     "team": "Platform Engineering",
+     "tier": "critical",
+     "customerFacing": true,
+     "dataClass": "internal",
+     "impact": "direct",
+     "reason": "Matches \"gateway\" in the change request."
+    },
+    {
+     "id": "partner-api",
+     "name": "Partner API",
+     "team": "Partnerships Engineering",
+     "tier": "high",
+     "customerFacing": true,
+     "dataClass": "internal",
+     "impact": "direct",
+     "reason": "Matches \"api v1\" in the change request."
+    },
+    {
+     "id": "mobile-bff",
+     "name": "Mobile Backend-for-Frontend",
+     "team": "Mobile",
+     "tier": "high",
+     "customerFacing": true,
+     "dataClass": "internal",
+     "impact": "direct",
+     "reason": "Matches \"mobile\" in the change request."
+    },
+    {
+     "id": "cart-service",
+     "name": "Cart Service",
+     "team": "Checkout",
+     "tier": "critical",
+     "customerFacing": true,
+     "dataClass": "internal",
+     "impact": "downstream",
+     "reason": "Depends on Auth Service."
+    },
+    {
+     "id": "payments-service",
+     "name": "Payments Service",
+     "team": "Checkout",
+     "tier": "critical",
+     "customerFacing": true,
+     "dataClass": "PCI",
+     "impact": "downstream",
+     "reason": "Depends on Auth Service."
+    },
+    {
+     "id": "web-storefront",
+     "name": "Web Storefront",
+     "team": "Digital Experience",
+     "tier": "critical",
+     "customerFacing": true,
+     "dataClass": "internal",
+     "impact": "downstream",
+     "reason": "Depends on API Gateway."
+    },
+    {
+     "id": "support-portal",
+     "name": "Customer Support Portal",
+     "team": "Customer Care Tech",
+     "tier": "medium",
+     "customerFacing": false,
+     "dataClass": "PII",
+     "impact": "downstream",
+     "reason": "Depends on Auth Service."
+    }
+   ],
+   "tasks": [
+    {
+     "title": "Inventory all consumers of the deprecated endpoint using gateway logs",
+     "systemId": "all",
+     "ownerTeam": "Change Owner",
+     "priority": "P1",
+     "phase": "prepare",
+     "id": "T1"
+    },
+    {
+     "title": "Publish migration guide and deprecation timeline",
+     "systemId": "all",
+     "ownerTeam": "Change Owner",
+     "priority": "P1",
+     "phase": "prepare",
+     "id": "T2"
+    },
+    {
+     "title": "Add deprecation headers / warnings to old endpoint responses",
+     "systemId": "all",
+     "ownerTeam": "Change Owner",
+     "priority": "P2",
+     "phase": "prepare",
+     "id": "T3"
+    },
+    {
+     "title": "Migrate each internal consumer and verify in staging",
+     "systemId": "all",
+     "ownerTeam": "Change Owner",
+     "priority": "P2",
+     "phase": "execute",
+     "id": "T4"
+    },
+    {
+     "title": "Notify external partners with a dated cutover plan",
+     "systemId": "all",
+     "ownerTeam": "Change Owner",
+     "priority": "P2",
+     "phase": "execute",
+     "id": "T5"
+    },
+    {
+     "title": "Monitor old-endpoint traffic until it reaches zero",
+     "systemId": "all",
+     "ownerTeam": "Change Owner",
+     "priority": "P2",
+     "phase": "verify",
+     "id": "T6"
+    },
+    {
+     "title": "Update and validate Auth Service for: Sunset Auth API v1",
+     "systemId": "auth-service",
+     "ownerTeam": "Identity Platform",
+     "priority": "P1",
+     "phase": "execute",
+     "id": "T7"
+    },
+    {
+     "title": "Update and validate API Gateway for: Sunset Auth API v1",
+     "systemId": "api-gateway",
+     "ownerTeam": "Platform Engineering",
+     "priority": "P1",
+     "phase": "execute",
+     "id": "T8"
+    },
+    {
+     "title": "Update and validate Partner API for: Sunset Auth API v1",
+     "systemId": "partner-api",
+     "ownerTeam": "Partnerships Engineering",
+     "priority": "P2",
+     "phase": "execute",
+     "id": "T9"
+    },
+    {
+     "title": "Update and validate Mobile Backend-for-Frontend for: Sunset Auth API v1",
+     "systemId": "mobile-bff",
+     "ownerTeam": "Mobile",
+     "priority": "P2",
+     "phase": "execute",
+     "id": "T10"
+    },
+    {
+     "title": "Regression-test Cart Service against the changed dependency",
+     "systemId": "cart-service",
+     "ownerTeam": "Checkout",
+     "priority": "P3",
+     "phase": "verify",
+     "id": "T11"
+    },
+    {
+     "title": "Regression-test Payments Service against the changed dependency",
+     "systemId": "payments-service",
+     "ownerTeam": "Checkout",
+     "priority": "P3",
+     "phase": "verify",
+     "id": "T12"
+    },
+    {
+     "title": "Regression-test Web Storefront against the changed dependency",
+     "systemId": "web-storefront",
+     "ownerTeam": "Digital Experience",
+     "priority": "P3",
+     "phase": "verify",
+     "id": "T13"
+    },
+    {
+     "title": "Regression-test Customer Support Portal against the changed dependency",
+     "systemId": "support-portal",
+     "ownerTeam": "Customer Care Tech",
+     "priority": "P3",
+     "phase": "verify",
+     "id": "T14"
+    },
+    {
+     "title": "Hold a go/no-go review with backups confirmed before the point of no return",
+     "systemId": "all",
+     "ownerTeam": "Change Owner",
+     "priority": "P1",
+     "phase": "execute",
+     "id": "T15",
+     "addedByVerifier": true
+    },
+    {
+     "title": "Announce a change freeze on dependent systems during the cutover",
+     "systemId": "all",
+     "ownerTeam": "Change Owner",
+     "priority": "P1",
+     "phase": "prepare",
+     "id": "T16",
+     "addedByVerifier": true
+    }
+   ],
+   "risk": {
+    "score": 84,
+    "level": "high",
+    "factors": [
+     {
+      "label": "5 critical-tier system(s) affected",
+      "points": 25
+     },
+     {
+      "label": "7 customer-facing system(s)",
+      "points": 20
+     },
+     {
+      "label": "Touches PII/PCI data in 3 system(s)",
+      "points": 9
+     },
+     {
+      "label": "Coordination across 7 teams",
+      "points": 10
+     },
+     {
+      "label": "Change is not reversible",
+      "points": 20
+     }
+    ],
+    "explanation": "Blast radius is high (84/100), driven mainly by 5 critical-tier system(s) affected and 7 customer-facing system(s). Critical systems in scope: Auth Service, API Gateway, Cart Service, Payments Service.",
+    "mitigations": [
+     "Hold a go/no-go review before the point of no return and take full backups first.",
+     "Roll out in phases behind a feature flag, starting with internal or low-traffic users.",
+     "Announce a change freeze on dependent systems during the cutover window.",
+     "Brief customer support with macros and publish a customer notice in advance."
+    ]
+   },
+   "comms": {
+    "managerEmail": {
+     "subject": "[Action needed] Sunset Auth API v1: high risk change",
+     "body": "Hi all,\n\nThe Identity Platform team will sunset Auth API v1 (legacy session tokens) on 15 January. All consumers must move to the OAuth 2.0 token flow on API v2. The API gateway will stop routing /v1/auth traffic after the cutover. Mobile apps still on old versions use v1 login, and two partner integrations on the Partner API also call v1.\n\nTimeline: 15 January.\nRisk: HIGH (84/100). Blast radius is high (84/100), driven mainly by 5 critical-tier system(s) affected and 7 customer-facing system(s). Critical systems in scope: Auth Service, API Gateway, Cart Service, Payments Service.\n\nTeams involved: Identity Platform, Platform Engineering, Partnerships Engineering, Mobile, Checkout, Digital Experience, Customer Care Tech.\n\nPlease confirm an owner for your team's tasks in the rollout plan and flag any conflicts with the timeline by end of week.\n\nThanks,\nChange Management"
+    },
+    "engineerSlack": ":rotating_light: *Sunset Auth API v1*\n• When: 15 January\n• Risk: high (84/100)\n• Teams: Identity Platform, Platform Engineering, Partnerships Engineering, Mobile, Checkout\n• Rollback: NOT possible after cutover\nCheck your team's tasks in the rollout pack and raise blockers in #change-control.",
+    "customerNotice": "We're making an improvement to our services (sunset auth api v1). Timing: 15 January. Most customers won't need to do anything. If action is needed, we'll contact you directly in advance."
+   },
+   "verification": {
+    "passed": true,
+    "checks": [
+     {
+      "rule": "Every directly impacted or critical system has a task",
+      "passed": true,
+      "detail": "7 system(s) covered"
+     },
+     {
+      "rule": "Irreversible change has a go/no-go gate",
+      "passed": true,
+      "detail": "Go/no-go gate present"
+     },
+     {
+      "rule": "High-risk change has a freeze/maintenance window",
+      "passed": true,
+      "detail": "Freeze window planned"
+     },
+     {
+      "rule": "Customer-facing impact has a customer notice",
+      "passed": true,
+      "detail": "Customer notice drafted"
+     },
+     {
+      "rule": "All cited systems exist in the service catalog",
+      "passed": true,
+      "detail": "8 system(s) verified against catalog"
+     }
+    ],
+    "loopedBack": true,
+    "tasksAdded": 2,
+    "confidence": 95,
+    "reviewNotes": [
+     "16 tasks across 8 owner teams.",
+     "High blast radius: get sign-off from every owner team before scheduling.",
+     "No rollback after cutover: rehearse the cutover in staging first."
+    ]
+   },
+   "stats": {
+    "llmCalls": 0,
+    "durationMs": 4,
+    "mode": "mock"
+   }
+  }
+ }
+]
